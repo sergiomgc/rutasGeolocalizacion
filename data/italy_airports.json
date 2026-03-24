@@ -1,0 +1,212 @@
+[
+  {
+    "city": "Roma",            "lat": 41.8003, "lon": 12.2389,
+    "airport": "FCO - Fiumicino",
+    "delay": 45, "checkin_security": 80, "boarding": 45, "baggage_claim": 40,
+    "congestion": 1.45,
+    "hub_size": "XL"
+  },
+  {
+    "city": "Milano Malpensa", "lat": 45.6306, "lon":  8.7281,
+    "airport": "MXP - Malpensa",
+    "delay": 40, "checkin_security": 75, "boarding": 40, "baggage_claim": 35,
+    "congestion": 1.35,
+    "hub_size": "XL"
+  },
+  {
+    "city": "Milano Linate",   "lat": 45.4455, "lon":  9.2773,
+    "airport": "LIN - Linate",
+    "delay": 30, "checkin_security": 45, "boarding": 30, "baggage_claim": 25,
+    "congestion": 1.10,
+    "hub_size": "M"
+  },
+  {
+    "city": "Venezia",         "lat": 45.5053, "lon": 12.3519,
+    "airport": "VCE - Marco Polo",
+    "delay": 35, "checkin_security": 55, "boarding": 35, "baggage_claim": 30,
+    "congestion": 1.20,
+    "hub_size": "L"
+  },
+  {
+    "city": "Napoli",          "lat": 40.8860, "lon": 14.2908,
+    "airport": "NAP - Capodichino",
+    "delay": 38, "checkin_security": 60, "boarding": 35, "baggage_claim": 30,
+    "congestion": 1.20,
+    "hub_size": "L"
+  },
+  {
+    "city": "Catania",         "lat": 37.4668, "lon": 15.0664,
+    "airport": "CTA - Fontanarossa",
+    "delay": 25, "checkin_security": 50, "boarding": 30, "baggage_claim": 25,
+    "congestion": 1.10,
+    "hub_size": "M"
+  },
+  {
+    "city": "Bologna",         "lat": 44.5354, "lon": 11.2887,
+    "airport": "BLQ - Guglielmo Marconi",
+    "delay": 20, "checkin_security": 45, "boarding": 30, "baggage_claim": 25,
+    "congestion": 1.10,
+    "hub_size": "M"
+  },
+  {
+    "city": "Torino",          "lat": 45.2009, "lon":  7.6497,
+    "airport": "TRN - Caselle",
+    "delay": 28, "checkin_security": 50, "boarding": 30, "baggage_claim": 25,
+    "congestion": 1.10,
+    "hub_size": "M"
+  },
+  {
+    "city": "Palermo",         "lat": 38.1760, "lon": 13.0910,
+    "airport": "PMO - Falcone-Borsellino",
+    "delay": 30, "checkin_security": 45, "boarding": 30, "baggage_claim": 25,
+    "congestion": 1.10,
+    "hub_size": "M"
+  },
+  {
+    "city": "Bari",            "lat": 41.1389, "lon": 16.7606,
+    "airport": "BRI - Karol Wojtyla",
+    "delay": 22, "checkin_security": 40, "boarding": 25, "baggage_claim": 20,
+    "congestion": 1.05,
+    "hub_size": "S"
+  },
+  {
+    "city": "Cagliari",        "lat": 39.2515, "lon":  9.0543,
+    "airport": "CAG - Elmas",
+    "delay": 20, "checkin_security": 40, "boarding": 25, "baggage_claim": 20,
+    "congestion": 1.05,
+    "hub_size": "S"
+  },
+  {
+    "city": "Pisa",            "lat": 43.6839, "lon": 10.3927,
+    "airport": "PSA - Galileo Galilei",
+    "delay": 18, "checkin_security": 45, "boarding": 25, "baggage_claim": 20,
+    "congestion": 1.10,
+    "hub_size": "M"
+  },
+  {
+    "city": "Génova",          "lat": 44.4133, "lon":  8.8375,
+    "airport": "GOA - Cristoforo Colombo",
+    "delay": 22, "checkin_security": 35, "boarding": 25, "baggage_claim": 20,
+    "congestion": 1.00,
+    "hub_size": "S"
+  },
+  {
+    "city": "Florencia",       "lat": 43.7963, "lon": 11.2051,
+    "airport": "FLR - Peretola",
+    "delay": 15, "checkin_security": 35, "boarding": 25, "baggage_claim": 20,
+    "congestion": 1.00,
+    "hub_size": "S"
+  },
+  {
+    "city": "Verona",          "lat": 45.3957, "lon": 10.8885,
+    "airport": "VRN - Catullo",
+    "delay": 18, "checkin_security": 40, "boarding": 25, "baggage_claim": 20,
+    "congestion": 1.05,
+    "hub_size": "S"
+  },
+  {
+    "city": "Trieste",         "lat": 45.6513, "lon": 13.7621,
+    "airport": "TRS - Ronchi dei Legionari",
+    "delay": 15, "checkin_security": 30, "boarding": 20, "baggage_claim": 15,
+    "congestion": 1.00,
+    "hub_size": "XS"
+  },
+  {
+    "city": "Ancona",          "lat": 43.6163, "lon": 13.3622,
+    "airport": "AOI - Falconara",
+    "delay": 12, "checkin_security": 30, "boarding": 20, "baggage_claim": 15,
+    "congestion": 1.00,
+    "hub_size": "XS"
+  },
+  {
+    "city": "Brindisi",        "lat": 40.6576, "lon": 17.9470,
+    "airport": "BDS - Papola Casale",
+    "delay": 18, "checkin_security": 30, "boarding": 20, "baggage_claim": 15,
+    "congestion": 1.00,
+    "hub_size": "XS"
+  },
+  {
+    "city": "Reggio Calabria", "lat": 38.0712, "lon": 15.6516,
+    "airport": "REG - Tito Minniti",
+    "delay": 20, "checkin_security": 30, "boarding": 20, "baggage_claim": 15,
+    "congestion": 1.00,
+    "hub_size": "XS"
+  },
+  {
+    "city": "Trapani",         "lat": 37.9114, "lon": 12.4880,
+    "airport": "TPS - Vincenzo Florio",
+    "delay": 15, "checkin_security": 30, "boarding": 20, "baggage_claim": 15,
+    "congestion": 1.00,
+    "hub_size": "XS"
+  },
+  {
+    "city": "Alghero",         "lat": 40.6321, "lon":  8.2908,
+    "airport": "AHO - Fertilia",
+    "delay": 12, "checkin_security": 30, "boarding": 20, "baggage_claim": 15,
+    "congestion": 1.00,
+    "hub_size": "XS"
+  },
+  {
+    "city": "Olbia",           "lat": 40.8987, "lon":  9.5177,
+    "airport": "OLB - Costa Smeralda",
+    "delay": 14, "checkin_security": 35, "boarding": 25, "baggage_claim": 20,
+    "congestion": 1.05,
+    "hub_size": "S"
+  },
+  {
+    "city": "Pescara",         "lat": 42.4317, "lon": 14.1811,
+    "airport": "PSR - Abruzzo",
+    "delay": 16, "checkin_security": 30, "boarding": 20, "baggage_claim": 15,
+    "congestion": 1.00,
+    "hub_size": "XS"
+  },
+  {
+    "city": "Lamezia Terme",   "lat": 38.9054, "lon": 16.2423,
+    "airport": "SUF - Sant'Eufemia",
+    "delay": 18, "checkin_security": 30, "boarding": 20, "baggage_claim": 15,
+    "congestion": 1.00,
+    "hub_size": "XS"
+  },
+  {
+    "city": "Bergamo",         "lat": 45.6739, "lon":  9.7042,
+    "airport": "BGY - Orio al Serio",
+    "delay": 25, "checkin_security": 55, "boarding": 35, "baggage_claim": 25,
+    "congestion": 1.20,
+    "hub_size": "L"
+  },
+  {
+    "city": "Perugia",         "lat": 43.0959, "lon": 12.5131,
+    "airport": "PEG - San Francesco",
+    "delay": 10, "checkin_security": 25, "boarding": 15, "baggage_claim": 15,
+    "congestion": 1.00,
+    "hub_size": "XS"
+  },
+  {
+    "city": "Rimini",          "lat": 44.0204, "lon": 12.6117,
+    "airport": "RMI - Federico Fellini",
+    "delay": 12, "checkin_security": 30, "boarding": 20, "baggage_claim": 15,
+    "congestion": 1.00,
+    "hub_size": "XS"
+  },
+  {
+    "city": "Treviso",         "lat": 45.6484, "lon": 12.1944,
+    "airport": "TSF - Canova",
+    "delay": 20, "checkin_security": 45, "boarding": 30, "baggage_claim": 20,
+    "congestion": 1.10,
+    "hub_size": "M"
+  },
+  {
+    "city": "Parma",           "lat": 44.8243, "lon": 10.2962,
+    "airport": "PMF - Giuseppe Verdi",
+    "delay": 14, "checkin_security": 25, "boarding": 15, "baggage_claim": 15,
+    "congestion": 1.00,
+    "hub_size": "XS"
+  },
+  {
+    "city": "Comiso",          "lat": 36.9946, "lon": 14.6072,
+    "airport": "CIY - Pio La Torre",
+    "delay": 10, "checkin_security": 25, "boarding": 15, "baggage_claim": 15,
+    "congestion": 1.00,
+    "hub_size": "XS"
+  }
+]

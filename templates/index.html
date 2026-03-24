@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSP Italia — Selecciona tus ciudades</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f2f5; height: 100vh; display: flex; flex-direction: column; }
+
+        /* Navbar */
+        .navbar { background: #1a1a2e; padding: 0.75rem 1.5rem; flex-shrink: 0; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+        .navbar-brand { color: #f0c040; font-weight: 700; font-size: 1.25rem; }
+        .navbar-sub { color: #aaa; font-size: 0.85rem; }
+
+        /* Layout principal */
+        .main-layout { display: flex; flex: 1; overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            min-width: 320px;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 12px rgba(0,0,0,.08);
+            z-index: 10;
+            overflow: hidden;
+        }
+        .sidebar-header {
+            background: #1a1a2e;
+            color: #fff;
+            padding: 1rem 1.25rem;
+            flex-shrink: 0;
+        }
+        .sidebar-header h5 { margin: 0; font-size: 1rem; }
+        .sidebar-header p { margin: 0.25rem 0 0; font-size: 0.78rem; color: #aaa; }
+
+        .sidebar-body { flex: 1; overflow-y: auto; padding: 1rem; }
+        .sidebar-footer { padding: 1rem; border-top: 1px solid #eee; flex-shrink: 0; }
+
+        /* Contador selección */
+        .selection-counter {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .selection-counter .count { font-size: 2rem; font-weight: 700; line-height: 1; }
+        .selection-counter .label { font-size: 0.78rem; opacity: .85; }
+
+        /* Lista de ciudades seleccionadas */
+        .selected-list { list-style: none; padding: 0; margin: 0 0 1rem; }
+        .selected-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 0.6rem;
+            border-radius: 8px;
+            margin-bottom: 0.3rem;
+            background: #f8f9fa;
+            font-size: 0.85rem;
+            animation: slideIn .2s ease;
+        }
+        .selected-list li .order-badge {
+            width: 22px; height: 22px; min-width: 22px;
+            background: #667eea;
+            color: #fff;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.72rem; font-weight: 700;
+        }
+        .selected-list li .city-name { flex: 1; font-weight: 500; }
+        .selected-list li .remove-btn {
+            border: none; background: none; color: #dc3545;
+            cursor: pointer; padding: 0; font-size: 0.8rem;
+            opacity: .6;
+        }
+        .selected-list li .remove-btn:hover { opacity: 1; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Placeholder vacío */
+        .empty-hint {
+            text-align: center;
+            color: #aaa;
+            padding: 1.5rem 0.5rem;
+            font-size: 0.85rem;
+        }
+        .empty-hint i { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+
+        /* Algoritmo */
+        .algo-section label { font-size: 0.8rem; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: .05em; }
+        .algo-btn {
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 0.6rem 0.75rem;
+            cursor: pointer;
+            transition: all .2s;
+            background: #fff;
+            text-align: left;
+            width: 100%;
+            margin-bottom: 0.4rem;
+        }
+        .algo-btn.active { border-color: #667eea; background: #f0f2ff; }
+        .algo-btn .algo-title { font-weight: 600; font-size: 0.85rem; }
+        .algo-btn .algo-desc { font-size: 0.75rem; color: #888; }
+
+        /* Parámetros GA */
+        .ga-params { display: none; background: #f8f9fa; border-radius: 8px; padding: 0.75rem; margin-bottom: 0.75rem; }
+        .ga-params.visible { display: block; }
+
+        /* Grid de precisión */
+        .precision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.5rem; }
+        .precision-btn {
+            border: 2px solid #dee2e6; border-radius: 8px; background: #fff;
+            padding: 0.5rem 0.4rem; cursor: pointer; text-align: center;
+            transition: all .15s; display: flex; flex-direction: column; align-items: center; gap: 2px;
+        }
+        .precision-btn:hover { border-color: #667eea; background: #f5f6ff; }
+        .precision-btn.active { border-color: #667eea; background: #eef0ff; }
+        .precision-btn .p-icon { font-size: 1.2rem; line-height: 1; }
+        .precision-btn .p-name { font-size: 0.78rem; font-weight: 700; color: #333; }
+        .precision-btn .p-desc { font-size: 0.65rem; color: #888; line-height: 1.3; }
+        .ga-params label { font-size: 0.75rem; color: #666; }
+        .ga-params input { font-size: 0.82rem; }
+
+        /* Botón calcular */
+        .btn-calculate {
+            width: 100%;
+            padding: 0.85rem;
+            background: linear-gradient(135deg, #f6a800, #e67e00);
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1a1a2e;
+            cursor: pointer;
+            transition: transform .15s, box-shadow .15s;
+            box-shadow: 0 4px 15px rgba(246,168,0,.3);
+        }
+        .btn-calculate:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(246,168,0,.45); }
+        .btn-calculate:disabled { opacity: .6; cursor: not-allowed; }
+
+        /* Alerta mínimo */
+        .min-alert { font-size: 0.78rem; color: #dc3545; text-align: center; margin-top: 0.4rem; display: none; }
+
+        /* Mapa */
+        #map { flex: 1; }
+
+        /* Popup personalizado */
+        .city-popup { font-family: 'Segoe UI', sans-serif; min-width: 160px; }
+        .city-popup b { font-size: 1rem; }
+        .city-popup .airport-name { color: #666; font-size: 0.8rem; }
+        .city-popup .delay-info { margin-top: 6px; font-size: 0.82rem; }
+
+        /* Toast de feedback */
+        .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; }
+        .toast-msg {
+            background: #1a1a2e;
+            color: #fff;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-top: 0.4rem;
+            animation: fadeInUp .3s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Scrollbar sidebar */
+        .sidebar-body::-webkit-scrollbar { width: 4px; }
+        .sidebar-body::-webkit-scrollbar-thumb { background: #dee2e6; border-radius: 2px; }
+
+        /* Modal resultados */
+        .modal-xl .modal-body { padding: 0; }
+        .result-layout { display: flex; height: 85vh; }
+        .result-panel { width: 340px; min-width: 340px; overflow-y: auto; padding: 1.25rem; border-right: 1px solid #eee; }
+        .result-map { flex: 1; }
+        .result-map > div, .result-map iframe { width: 100% !important; height: 100% !important; }
+
+        .metric-card { border-radius: 10px; padding: 0.75rem; text-align: center; margin-bottom: 0.75rem; }
+        .metric-card .value { font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+        .metric-card .label { font-size: 0.75rem; color: #888; }
+
+        .route-step {
+            display: flex; align-items: center; gap: 0.6rem;
+            padding: 0.5rem 0.6rem; border-radius: 8px;
+            margin-bottom: 0.3rem; background: #f8f9fa;
+            font-size: 0.83rem;
+        }
+        .step-badge {
+            width: 28px; height: 28px; min-width: 28px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; font-weight: 700; color: #fff;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; min-width: unset; max-height: 45vh; }
+            .main-layout { flex-direction: column; }
+            .result-layout { flex-direction: column; height: auto; }
+            .result-panel { width: 100%; min-width: unset; border-right: none; border-bottom: 1px solid #eee; max-height: 300px; }
+            .result-map { height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar d-flex justify-content-between align-items-center">
+    <span class="navbar-brand">
+        <i class="fas fa-plane-departure me-2"></i>TSP Italia
+    </span>
+    <span class="navbar-sub">Haz clic en las ciudades del mapa para seleccionarlas</span>
+</nav>
+
+<!-- Layout principal -->
+<div class="main-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h5><i class="fas fa-map-pin me-2"></i>Ciudades seleccionadas</h5>
+            <p>Haz clic en el mapa para agregar ciudades a tu ruta</p>
+        </div>
+
+        <div class="sidebar-body">
+            <!-- Contador -->
+            <div class="selection-counter">
+                <div class="count" id="selCount">0</div>
+                <div class="label">ciudades seleccionadas</div>
+            </div>
+
+            <!-- Lista de ciudades -->
+            <div id="cityListEmpty" class="empty-hint">
+                <i class="fas fa-mouse-pointer"></i>
+                Haz clic en los marcadores del mapa para seleccionar ciudades
+            </div>
+            <ul class="selected-list" id="cityList"></ul>
+
+            <!-- Separador -->
+            <hr class="my-3">
+
+            <!-- Selector de algoritmo -->
+            <div class="algo-section mb-3">
+                <label class="mb-2 d-block">Algoritmo</label>
+
+                <button class="algo-btn active" onclick="selectAlgo('nearest_neighbor', this)">
+                    <div class="algo-title"><i class="fas fa-route me-1 text-primary"></i>Ruta más corta</div>
+                    <div class="algo-desc">Resultado inmediato · Menos kilómetros</div>
+                </button>
+
+                <button class="algo-btn" onclick="selectAlgo('genetic', this)">
+                    <div class="algo-title"><i class="fas fa-dna me-1 text-success"></i>Ruta más corta (avanzado)</div>
+                    <div class="algo-desc">Más preciso · Puede tardar unos segundos</div>
+                </button>
+
+                <button class="algo-btn" onclick="selectAlgo('fastest', this)">
+                    <div class="algo-title"><i class="fas fa-stopwatch me-1 text-warning"></i>Menor tiempo de viaje</div>
+                    <div class="algo-desc">Incluye esperas, vuelo y congestión real</div>
+                </button>
+
+                <!-- Params NN -->
+                <div id="nnParams" class="ga-params visible">
+                    <label>Prueba todos los inicios automáticamente</label>
+                </div>
+
+                <!-- Params GA -->
+                <div id="gaParams" class="ga-params">
+                    <label class="mb-2 d-block" style="font-size:.8rem;font-weight:600;color:#555">
+                        ¿Qué tan preciso quieres el resultado?
+                    </label>
+                    <div class="precision-grid" id="precisionGrid">
+                        <button class="precision-btn" onclick="setPrecision('fast', this)">
+                            <span class="p-icon">⚡</span>
+                            <span class="p-name">Rápido</span>
+                            <span class="p-desc">Resultado en segundos,<br>buena aproximación</span>
+                        </button>
+                        <button class="precision-btn active" onclick="setPrecision('normal', this)">
+                            <span class="p-icon">✅</span>
+                            <span class="p-name">Normal</span>
+                            <span class="p-desc">Equilibrio entre<br>velocidad y precisión</span>
+                        </button>
+                        <button class="precision-btn" onclick="setPrecision('high', this)">
+                            <span class="p-icon">🎯</span>
+                            <span class="p-name">Alta precisión</span>
+                            <span class="p-desc">Mejor resultado,<br>tarda unos segundos</span>
+                        </button>
+                        <button class="precision-btn" onclick="setPrecision('max', this)">
+                            <span class="p-icon">🏆</span>
+                            <span class="p-name">Máxima</span>
+                            <span class="p-desc">El mejor resultado<br>posible, más lento</span>
+                        </button>
+                    </div>
+                    <!-- Campos ocultos que se actualizan automáticamente -->
+                    <input type="hidden" id="popSize" value="80">
+                    <input type="hidden" id="generations" value="300">
+                    <input type="hidden" id="mutationRate" value="0.02">
+                </div>
+
+                <!-- Info ruta rápida -->
+                <div id="fastestInfo" class="ga-params">
+                    <div style="font-size:0.78rem;color:#555;line-height:1.5">
+                        <b>Factores considerados por ciudad:</b><br>
+                        ⏱️ Check-in + seguridad<br>
+                        🛫 Tiempo de embarque<br>
+                        🛬 Recogida de equipaje<br>
+                        ⏳ Retraso operativo<br>
+                        📊 Factor de congestión del aeropuerto<br>
+                        ✈️ Tiempo de vuelo real (840 km/h + 35 min overhead)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <button class="btn-calculate" id="btnCalculate" onclick="calculate()" disabled>
+                <i class="fas fa-calculator me-2"></i>Calcular Ruta Óptima
+            </button>
+            <div class="min-alert" id="minAlert">
+                <i class="fas fa-exclamation-circle me-1"></i>Selecciona al menos 3 ciudades
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mapa Leaflet -->
+    <div id="map"></div>
+</div>
+
+<!-- Modal de resultados -->
+<div class="modal fade" id="resultsModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content" style="border-radius:14px;overflow:hidden">
+            <div class="modal-header bg-dark text-white py-2 px-3" style="border:none">
+                <h5 class="modal-title mb-0">
+                    <i class="fas fa-map-marked-alt me-2 text-warning"></i>
+                    Ruta Óptima — <span id="resAlgoName"></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="result-layout">
+                    <!-- Panel de resultados -->
+                    <div class="result-panel">
+                        <!-- Métricas principales -->
+                        <div class="row g-2 mb-3" id="metricsRow"></div>
+
+                        <!-- Tabs: Ruta / Desglose por tramo -->
+                        <ul class="nav nav-tabs nav-tabs-sm mb-2" id="resTabs">
+                            <li class="nav-item">
+                                <button class="nav-link active py-1 px-2 small" onclick="showTab('route')">
+                                    <i class="fas fa-list-ol me-1"></i>Orden de visita
+                                </button>
+                            </li>
+                            <li class="nav-item" id="tabLegsLi" style="display:none">
+                                <button class="nav-link py-1 px-2 small" onclick="showTab('legs')">
+                                    <i class="fas fa-clock me-1"></i>Desglose por tramo
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div id="tabRoute">
+                            <div id="routeList"></div>
+                        </div>
+
+                        <div id="tabLegs" style="display:none">
+                            <div id="legsList"></div>
+                        </div>
+
+                        <div id="resNote" class="alert alert-info border-0 mt-3 p-2" style="font-size:.78rem;border-radius:8px"></div>
+                    </div>
+
+                    <!-- Mapa resultado -->
+                    <div class="result-map" id="resultMapContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// ── Datos de ciudades desde Flask ────────────────────────────────────────────
+const ALL_CITIES = {{ cities | tojson }};
+
+// ── Estado de la aplicación ──────────────────────────────────────────────────
+let selectedIndices = [];   // índices de ALL_CITIES seleccionados
+let markers = [];           // marcadores Leaflet
+let currentAlgo = 'nearest_neighbor';
+
+// ── Iconos Leaflet ────────────────────────────────────────────────────────────
+const iconDefault = L.divIcon({
+    className: '',
+    html: `<div style="
+        width:28px;height:28px;border-radius:50%;
+        background:#667eea;border:3px solid #fff;
+        box-shadow:0 2px 6px rgba(0,0,0,.3);
+        display:flex;align-items:center;justify-content:center">
+        <svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='white' viewBox='0 0 16 16'>
+            <path d='M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z'/>
+        </svg></div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+});
+
+const iconSelected = L.divIcon({
+    className: '',
+    html: `<div style="
+        width:34px;height:34px;border-radius:50%;
+        background:#e74c3c;border:3px solid #fff;
+        box-shadow:0 3px 10px rgba(231,76,60,.5);
+        display:flex;align-items:center;justify-content:center;
+        transform:scale(1.1)">
+        <svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='white' viewBox='0 0 16 16'>
+            <path d='M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z'/>
+        </svg></div>`,
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
+});
+
+// ── Inicializar mapa ──────────────────────────────────────────────────────────
+const map = L.map('map', {
+    center: [42.5, 12.5],
+    zoom: 6,
+    zoomControl: true,
+});
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap © CARTO',
+    subdomains: 'abcd',
+    maxZoom: 19
+}).addTo(map);
+
+// ── Añadir marcadores ─────────────────────────────────────────────────────────
+ALL_CITIES.forEach((city, idx) => {
+    const marker = L.marker([city.lat, city.lon], { icon: iconDefault })
+        .addTo(map);
+
+    marker.bindPopup(`
+        <div class="city-popup">
+            <b>${city.city}</b><br>
+            <span class="airport-name">✈️ ${city.airport}</span>
+            <div class="delay-info">⏱️ Retraso promedio: <b>${city.delay} min</b></div>
+            <div style="margin-top:8px;font-size:0.78rem;color:#888">
+                Haz clic para <span id="popupAction_${idx}">seleccionar</span>
+            </div>
+        </div>
+    `, { maxWidth: 200 });
+
+    marker.on('click', () => toggleCity(idx));
+    marker.on('mouseover', () => marker.openPopup());
+    marker.on('mouseout', () => { if (!selectedIndices.includes(idx)) marker.closePopup(); });
+
+    markers.push(marker);
+});
+
+// ── Toggle selección de ciudad ────────────────────────────────────────────────
+function toggleCity(idx) {
+    const pos = selectedIndices.indexOf(idx);
+    if (pos === -1) {
+        // Agregar
+        selectedIndices.push(idx);
+        markers[idx].setIcon(iconSelected);
+        showToast(`✅ ${ALL_CITIES[idx].city} añadida`);
+    } else {
+        // Quitar
+        selectedIndices.splice(pos, 1);
+        markers[idx].setIcon(iconDefault);
+        markers[idx].closePopup();
+        showToast(`❌ ${ALL_CITIES[idx].city} eliminada`);
+    }
+    updateSidebar();
+}
+
+// ── Actualizar sidebar ────────────────────────────────────────────────────────
+function updateSidebar() {
+    const n = selectedIndices.length;
+    document.getElementById('selCount').textContent = n;
+
+    const list = document.getElementById('cityList');
+    const empty = document.getElementById('cityListEmpty');
+    const btn = document.getElementById('btnCalculate');
+    const alert = document.getElementById('minAlert');
+
+    list.innerHTML = '';
+
+    if (n === 0) {
+        empty.style.display = 'block';
+        btn.disabled = true;
+        alert.style.display = 'none';
+        return;
+    }
+
+    empty.style.display = 'none';
+    btn.disabled = n < 3;
+    alert.style.display = n < 3 ? 'block' : 'none';
+
+    selectedIndices.forEach((cityIdx, order) => {
+        const city = ALL_CITIES[cityIdx];
+        const li = document.createElement('li');
+        li.innerHTML = `
+            <div class="order-badge">${order + 1}</div>
+            <span class="city-name">${city.city}</span>
+            <span style="font-size:.72rem;color:#999">⏱${city.delay}m</span>
+            <button class="remove-btn" onclick="toggleCity(${cityIdx})" title="Quitar">
+                <i class="fas fa-times"></i>
+            </button>`;
+        list.appendChild(li);
+    });
+
+    // Actualizar índice de ciudad inicio para NN
+    const startInput = document.getElementById('startCity');
+    startInput.max = n - 1;
+    if (parseInt(startInput.value) >= n) startInput.value = 0;
+}
+
+// ── Presets de precisión para el algoritmo avanzado ──────────────────────────
+const PRESETS = {
+    fast:   { pop: 30,  gen: 100,  mut: 0.02 },
+    normal: { pop: 80,  gen: 300,  mut: 0.02 },
+    high:   { pop: 150, gen: 600,  mut: 0.02 },
+    max:    { pop: 300, gen: 1000, mut: 0.03 },
+};
+
+function setPrecision(level, btn) {
+    document.querySelectorAll('.precision-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const p = PRESETS[level];
+    document.getElementById('popSize').value      = p.pop;
+    document.getElementById('generations').value  = p.gen;
+    document.getElementById('mutationRate').value = p.mut;
+}
+
+// ── Selección de algoritmo ────────────────────────────────────────────────────
+function selectAlgo(algo, btn) {
+    currentAlgo = algo;
+    document.querySelectorAll('.algo-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('nnParams').classList.toggle('visible', algo === 'nearest_neighbor');
+    document.getElementById('gaParams').classList.toggle('visible', algo === 'genetic');
+    document.getElementById('fastestInfo').classList.toggle('visible', algo === 'fastest');
+
+    // Cambiar color del botón calcular según modo
+    const calcBtn = document.getElementById('btnCalculate');
+    if (algo === 'fastest') {
+        calcBtn.style.background = 'linear-gradient(135deg, #16a085, #0e6b5a)';
+        calcBtn.style.color = '#fff';
+        calcBtn.innerHTML = '<i class="fas fa-stopwatch me-2"></i>Calcular menor tiempo de viaje';
+    } else {
+        calcBtn.style.background = '';
+        calcBtn.style.color = '';
+        calcBtn.innerHTML = '<i class="fas fa-calculator me-2"></i>Calcular Ruta Óptima';
+    }
+}
+
+// ── Tabs del modal ────────────────────────────────────────────────────────────
+function showTab(tab) {
+    document.getElementById('tabRoute').style.display = tab === 'route' ? 'block' : 'none';
+    document.getElementById('tabLegs').style.display  = tab === 'legs'  ? 'block' : 'none';
+    document.querySelectorAll('#resTabs .nav-link').forEach((el, i) => {
+        el.classList.toggle('active', (i === 0 && tab === 'route') || (i === 1 && tab === 'legs'));
+    });
+}
+
+// ── Calcular ruta ─────────────────────────────────────────────────────────────
+async function calculate() {
+    if (selectedIndices.length < 3) return;
+
+    const btn = document.getElementById('btnCalculate');
+    btn.disabled = true;
+    const origLabel = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Calculando...';
+
+    const params = currentAlgo === 'genetic' ? {
+        pop_size:      parseInt(document.getElementById('popSize').value),
+        generations:   parseInt(document.getElementById('generations').value),
+        mutation_rate: parseFloat(document.getElementById('mutationRate').value),
+    } : {};
+
+    try {
+        const res = await fetch('/solve', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ selected: selectedIndices, algorithm: currentAlgo, params })
+        });
+
+        const data = await res.json();
+        if (!res.ok) { showToast(`⚠️ ${data.error}`, 4000); return; }
+        showResults(data);
+
+    } catch (err) {
+        showToast(`⚠️ Error de conexión: ${err.message}`, 4000);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = origLabel;
+    }
+}
+
+// ── Mostrar resultados en modal ───────────────────────────────────────────────
+function showResults(data) {
+    const isFastest = data.mode === 'fastest';
+
+    document.getElementById('resAlgoName').textContent = data.algo_name;
+
+    // ── Métricas ──────────────────────────────────────────────────────────────
+    const metricsRow = document.getElementById('metricsRow');
+    if (isFastest) {
+        metricsRow.innerHTML = `
+        <div class="col-6">
+            <div class="metric-card" style="background:#e8f8f5;border-radius:10px;padding:.75rem;text-align:center">
+                <div class="value" style="font-size:1.3rem;font-weight:700;color:#16a085">${data.total_time_fmt}</div>
+                <div class="label" style="font-size:.75rem;color:#888">Tiempo total viaje</div>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="metric-card" style="background:#f0f2ff;border-radius:10px;padding:.75rem;text-align:center">
+                <div class="value" style="font-size:1.3rem;font-weight:700;color:#667eea">${data.elapsed_ms} ms</div>
+                <div class="label" style="font-size:.75rem;color:#888">Tiempo de cálculo</div>
+            </div>
+        </div>`;
+    } else {
+        metricsRow.innerHTML = `
+        <div class="col-6">
+            <div class="metric-card bg-warning bg-opacity-10" style="border-radius:10px;padding:.75rem;text-align:center">
+                <div class="value text-warning" style="font-size:1.3rem;font-weight:700">${data.total_cost.toLocaleString('es-ES', {maximumFractionDigits:0})} km</div>
+                <div class="label" style="font-size:.75rem;color:#888">Costo total (km eq.)</div>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="metric-card bg-success bg-opacity-10" style="border-radius:10px;padding:.75rem;text-align:center">
+                <div class="value text-success" style="font-size:1.3rem;font-weight:700">${data.elapsed_ms} ms</div>
+                <div class="label" style="font-size:.75rem;color:#888">Tiempo de cálculo</div>
+            </div>
+        </div>`;
+    }
+
+    // ── Lista de paradas ──────────────────────────────────────────────────────
+    const routeDiv = document.getElementById('routeList');
+    routeDiv.innerHTML = '';
+    data.stops.forEach((stop, i) => {
+        const isFirst = i === 0, isLast = i === data.stops.length - 1;
+        const bgColor = isFirst ? '#28a745' : isLast ? '#dc3545' : (isFastest ? '#16a085' : '#667eea');
+        const hubBadge = stop.hub_size ? `<span style="font-size:.65rem;padding:1px 5px;border-radius:4px;background:#eee;color:#555">${stop.hub_size}</span>` : '';
+        const congBadge = isFastest ? `<span style="font-size:.65rem;color:#e67e00">×${stop.congestion} congestión</span>` : '';
+        routeDiv.innerHTML += `
+        <div class="route-step">
+            <div class="step-badge" style="background:${bgColor};width:28px;height:28px;min-width:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff">${stop.order}</div>
+            <div style="flex:1">
+                <div style="font-weight:600">${stop.city} ${hubBadge}</div>
+                <div style="font-size:.72rem;color:#888">${stop.airport}<br>⏳ Retraso op.: ${stop.delay} min ${congBadge}</div>
+            </div>
+            ${isFirst ? '<span class="badge bg-success" style="font-size:.65rem">INICIO</span>' : ''}
+        </div>`;
+    });
+    routeDiv.innerHTML += `
+    <div class="route-step" style="background:#f0f0f0;opacity:.7">
+        <div style="width:28px;height:28px;min-width:28px;border-radius:50%;background:#aaa;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.8rem">↩</div>
+        <div style="flex:1;font-style:italic;font-size:.8rem;color:#888;margin-left:.6rem">Retorno a ${data.stops[0].city}</div>
+    </div>`;
+
+    // ── Desglose por tramo (solo modo fastest) ────────────────────────────────
+    document.getElementById('tabLegsLi').style.display = isFastest ? 'block' : 'none';
+    if (isFastest && data.legs) {
+        const legsDiv = document.getElementById('legsList');
+        legsDiv.innerHTML = '';
+        let acum = 0;
+        data.legs.forEach((leg, i) => {
+            acum += leg.leg_total;
+            const isReturn = i === data.legs.length - 1;
+            legsDiv.innerHTML += `
+            <div style="border:1px solid #e0e0e0;border-radius:8px;padding:.6rem .75rem;margin-bottom:.4rem;font-size:.8rem;${isReturn?'background:#fff9f0':''}">
+                <div style="font-weight:600;margin-bottom:.3rem">
+                    ${isReturn ? '↩' : '✈️'} ${leg.from_city} → ${leg.to_city}
+                    <span style="float:right;color:#16a085;font-weight:700">${fmtMin(leg.leg_total)}</span>
+                </div>
+                <div style="display:flex;gap:.4rem;flex-wrap:wrap;color:#666">
+                    <span title="Check-in + seguridad + embarque">🚶 Salida: <b>${fmtMin(leg.depart_min)}</b></span>
+                    <span>·</span>
+                    <span title="Tiempo en vuelo">✈️ Vuelo: <b>${fmtMin(leg.flight_min)}</b></span>
+                    <span>·</span>
+                    <span title="Retraso + equipaje">🛬 Llegada: <b>${fmtMin(leg.arrive_min)}</b></span>
+                    <span>·</span>
+                    <span style="color:#aaa">${leg.dist_km} km</span>
+                </div>
+                <div style="margin-top:.25rem;color:#aaa;font-size:.7rem">Tiempo acumulado: ${fmtMin(acum)}</div>
+            </div>`;
+        });
+    }
+
+    // ── Nota informativa ──────────────────────────────────────────────────────
+    document.getElementById('resNote').innerHTML = isFastest
+        ? '<i class="fas fa-info-circle me-1"></i>Tiempo real = aeropuerto origen + vuelo (840 km/h + 35 min overhead) + aeropuerto destino × factor de congestión.'
+        : '<i class="fas fa-info-circle me-1"></i>Costo = distancia Haversine + retraso aeropuerto destino (1 min ≈ 14 km a 840 km/h).';
+
+    // Reset tabs
+    showTab('route');
+
+    // Mapa
+    document.getElementById('resultMapContainer').innerHTML = data.map_html;
+    new bootstrap.Modal(document.getElementById('resultsModal')).show();
+}
+
+// ── Utilidad de formato de minutos ────────────────────────────────────────────
+function fmtMin(min) {
+    const h = Math.floor(min / 60), m = Math.round(min % 60);
+    return h > 0 ? `${h}h ${String(m).padStart(2,'0')}min` : `${m} min`;
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg, duration = 2000) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast-msg';
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), duration);
+}
+</script>
+</body>
+</html>

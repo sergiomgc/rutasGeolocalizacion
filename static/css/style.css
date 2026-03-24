@@ -1,0 +1,84 @@
+/* ── Base ─────────────────────────────────────────────────────────────── */
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f0f2f5;
+    color: #212529;
+}
+
+.navbar {
+    box-shadow: 0 2px 8px rgba(0,0,0,.3);
+}
+
+/* ── Cards ────────────────────────────────────────────────────────────── */
+.card {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.card-header {
+    border-bottom: none;
+}
+
+/* ── Algoritmo selector ───────────────────────────────────────────────── */
+.algo-card {
+    cursor: pointer;
+    transition: all .2s ease;
+}
+.algo-card:hover {
+    background: #f8f9fa;
+}
+.algo-card.border-primary {
+    background: #e8f0fe;
+}
+.algo-card.border-success {
+    background: #e8f8ed;
+}
+
+/* ── Ruta list ────────────────────────────────────────────────────────── */
+.route-list {
+    max-height: 520px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #dee2e6 transparent;
+}
+
+.route-item {
+    transition: background .15s;
+}
+.route-item:hover {
+    background: #f8f9fa;
+}
+
+.route-list::-webkit-scrollbar { width: 5px; }
+.route-list::-webkit-scrollbar-thumb { background: #dee2e6; border-radius: 3px; }
+
+/* ── Mapa ─────────────────────────────────────────────────────────────── */
+.card-body iframe,
+.card-body .folium-map,
+.card-body > div {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* ── Alerts ───────────────────────────────────────────────────────────── */
+.alert {
+    border-radius: 10px;
+}
+
+/* ── Botón calcular ───────────────────────────────────────────────────── */
+.btn-warning {
+    background: linear-gradient(135deg, #f6a800, #e67e00);
+    border: none;
+    color: #212529;
+    box-shadow: 0 4px 15px rgba(246,168,0,.35);
+    transition: transform .15s, box-shadow .15s;
+}
+.btn-warning:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(246,168,0,.45);
+}
+
+/* ── Badges métricas ──────────────────────────────────────────────────── */
+.card .fs-2 {
+    line-height: 1.1;
+}
